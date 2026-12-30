@@ -1,0 +1,29 @@
+{% import '_includes/forms' as forms %}
+
+{{ forms.autosuggestField({
+    label: 'API key',
+    instructions: 'The name of the environment variable that holds the key. Make the key at automatio.ai/integrations, with agent runs switched on and a credit limit.',
+    name: 'apiKey',
+    value: settings.apiKey,
+    suggestEnvVars: true,
+    errors: settings.getErrors('apiKey'),
+    required: true,
+}) }}
+
+{{ forms.selectField({
+    label: 'Section for drafts',
+    instructions: 'Without a section, answers can only be copied.',
+    name: 'section',
+    value: settings.section,
+    options: [{label: 'None', value: ''}]|merge(sections|map(s => {label: s.name, value: s.handle})),
+    errors: settings.getErrors('section'),
+}) }}
+
+{{ forms.textField({
+    label: 'Field for the article',
+    instructions: 'The handle of a rich text field or a plain text field of that section. A plain text field gets Markdown.',
+    name: 'field',
+    value: settings.field,
+    class: 'code',
+    errors: settings.getErrors('field'),
+}) }}

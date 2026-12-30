@@ -1,0 +1,12 @@
+{% extends '_layouts/cp' %}
+{% set title = 'Research' %}
+
+{% block content %}
+    <p>The agent searches the web, opens pages and writes the answer with its sources. Each use spends credits of the site's Automatio key.</p>
+    {{ tag('div', {
+        'data-automatio-desk': '',
+        'data-url': actionUrl('automatio-research/desk/run'),
+        'data-fields': {(craft.app.config.general.csrfTokenName): craft.app.request.csrfToken}|json_encode,
+        'data-draft': draft ? '1' : '0',
+    }) }}
+{% endblock %}
