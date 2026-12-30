@@ -1,7 +1,8 @@
 // Works the plugin in a real Craft with a real browser. See .github/workflows/tests.yml.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { checkDesk } from "../automatio-php/testing/desk-check.mjs";
+import { checkDesk, saveTemplateDraft } from "../automatio-php/testing/desk-check.mjs";
+import { execFileSync } from "node:child_process";
 
 const base = process.env.SITE ?? "http://127.0.0.1:8080";
 const browser = await chromium.launch();
@@ -30,6 +31,11 @@ try {
   await page.locator("#nav, #global-sidebar").getByRole("link", { name: "Research" }).first().click();
   await page.locator(".automatio-desk__text").waitFor();
   const saved = await checkDesk(page, { shot: "shots/panel.png" });
+  // Craft runs reference tags in HTML fields when it shows them. One from an answer stays text.
+  await saveTemplateDraft(page);
+  const shown = execFileSync("php", ["test/rendered.php", "/tmp/site"], { encoding: "utf8" });
+  assert.match(shown, /user:1:email\}/);
+  assert.ok(!shown.includes("boss@example.com"), `A reference tag ran: ${shown}`);
   assert.match(saved.message, /Saved as a draft/);
   assert.match((await read(page))[1], /for examples/);
   const action = await page.evaluate(() => window.Craft.getActionUrl("automatio-research/desk/run"));

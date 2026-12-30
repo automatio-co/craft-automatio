@@ -72,7 +72,11 @@ class DeskController extends Controller
                 'title' => mb_substr($title, 0, 255),
             ]);
             $entry->setAuthorIds([$user->id]);
-            $entry->setFieldValue($settings->field, $field instanceof PlainText ? Markdown::clean($markdown) : $html);
+            // Craft runs reference tags such as {user:1:email} in HTML fields. A zero width space
+            // after the brace keeps those in an answer as text.
+            $entry->setFieldValue($settings->field, $field instanceof PlainText
+                ? Markdown::clean($markdown)
+                : preg_replace('/\{(?=[\w\\\\])/', "{\u{200B}", $html));
             if (!Craft::$app->getElements()->canSave($entry, $user)) {
                 throw new AutomatioException('You may not make entries in this section.', 403);
             }
